@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Исторический тренажёр | 26 заданий</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #eef2f7;
+            color: #0f172a;
+            line-height: 1.45;
+            padding: 20px 16px;
+            min-height: 100vh;
+        }
+
+        .wrap {
+            max-width: 860px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 36px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            padding: 24px 22px;
+        }
+
+        h1 {
+            font-size: 1.7rem;
+            text-align: center;
+            margin-bottom: 6px;
+            background: linear-gradient(135deg, #1e3c72, #2b4c7c);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .sub {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #475569;
+            margin-bottom: 22px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        .stats-card {
+            background: #f8fafc;
+            border-radius: 28px;
+            padding: 18px;
+            margin-bottom: 24px;
+            border: 1px solid #e0e7ef;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            flex: 1;
+            background: white;
+            border-radius: 24px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #475569;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            background: #1f5f8f;
+            color: white;
+            border: none;
+            border-radius: 60px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: #0f4669;
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: #475569;
+        }
+
+        .btn-secondary:hover {
+            background: #334155;
+        }
+
+        .btn-success {
+            background: #2b6e3c;
+        }
+
+        .btn-danger {
+            background: #b91c1c;
+        }
+
+        .btn:disabled {
+            background: #94a3b8;
+            transform: none;
+            cursor: not-allowed;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeSlide 0.2s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .q-counter {
+            background: #eef2ff;
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+        }
+
+        .exit-link {
+            color: #2563eb;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .prog {
+            background: #e2e8f0;
+            border-radius: 40px;
+            height: 8px;
+            margin: 12px 0 18px;
+        }
+
+        .prog-bar {
+            background: #2563eb;
+            width: 0%;
+            height: 100%;
+            transition: width 0.25s;
+        }
+
+        .q-text {
+            font-size: 1.2rem;
+            font-weight: 650;
+            background: #f1f5f9;
+            padding: 12px 18px;
+            border-radius: 28px;
+            margin: 12px 0;
+        }
+
+        .hint {
+            font-size: 0.75rem;
+            background: #fef9e3;
+            padding: 6px 14px;
+            border-radius: 30px;
+            display: inline-block;
+            margin-bottom: 16px;
+        }
+
+        /* хронология */
+        .chr-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 18px 0;
+        }
+
+        .chr-item {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: grab;
+            transition: 0.1s;
+        }
+
+        .chr-item:active {
+            cursor: grabbing;
+        }
+
+        .drag-over {
+            border-color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .dragging {
+            opacity: 0.35;
+        }
+
+        .chr-num {
+            font-weight: 800;
+            background: #eef2ff;
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 40px;
+            color: #1f5f8f;
+        }
+
+        .chr-text {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .chr-date {
+            display: none;
+            font-size: 0.7rem;
+            background: #e6f7e6;
+            padding: 4px 10px;
+            border-radius: 60px;
+            white-space: nowrap;
+        }
+
+        .chr-date.show {
+            display: inline-block;
+        }
+
+        .chr-arrows {
+            display: flex;
+            gap: 5px;
+        }
+
+        .chr-arrows button {
+            background: #f1f3f5;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* соответствие (match) */
+        .match-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .match-left {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 8px 0;
+        }
+
+        .match-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            border-bottom: 1px solid #e2e8f0;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .match-left-text {
+            font-weight: 600;
+            min-width: 200px;
+        }
+
+        .match-select {
+            padding: 8px 12px;
+            border-radius: 40px;
+            border: 1px solid #cbd5e1;
+            background: white;
+            font-size: 0.9rem;
+            min-width: 100px;
+        }
+
+        .control-bar {
+            display: flex;
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        .control-bar .btn {
+            margin: 0;
+            flex: 1;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 28px;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .feedback.ok {
+            background: #dcfce7;
+            color: #14532d;
+        }
+
+        .feedback.no {
+            background: #fee2e2;
+            color: #7f1d1d;
+        }
+
+        @media (max-width: 550px) {
+            .wrap {
+                padding: 16px;
+            }
+            .chr-text {
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div id="homeScreen" class="screen active">
+        <h1>📜 Исторический тренажёр</h1>
+        <div class="sub">26 заданий · хронология + соответствие</div>
+        <div class="stats-card">
+            <div class="stats-row">
+                <div class="stat-item"><div class="stat-value" id="totalStat">0</div><div class="stat-label">всего</div></div>
+                <div class="stat-item"><div class="stat-value" id="correctStat" style="color:#2b6e3c">0</div><div class="stat-label">верно</div></div>
+                <div class="stat-item"><div class="stat-value" id="wrongStat" style="color:#b91c1c">0</div><div class="stat-label">ошибок</div></div>
+                <div class="stat-item"><div class="stat-value" id="accStat">0%</div><div class="stat-label">точность</div></div>
+            </div>
+        </div>
+        <button class="btn" id="startAllBtn">🎯 Начать все 26 заданий</button>
+        <button class="btn btn-success" id="startMistBtn">🔁 Ошибки (<span id="mistakesCount">0</span>)</button>
+        <button class="btn btn-secondary" id="resetStatsBtn">🗑 Сбросить статистику</button>
+    </div>
+    <div id="testScreen" class="screen">
+        <div class="quiz-header"><span class="q-counter" id="qCounter"></span><span class="exit-link" onclick="goHome()">✕ На главную</span></div>
+        <div class="prog"><div class="prog-bar" id="testProgress"></div></div>
+        <div id="questionArea"></div>
+    </div>
+    <div id="resultScreen" class="screen">
+        <h1 id="resultTitle">📌 Результат сессии</h1>
+        <div class="stats-card"><div class="stats-row">
+            <div class="stat-item"><div class="stat-value" id="resCorrect">0</div><div class="stat-label">верно</div></div>
+            <div class="stat-item"><div class="stat-value" id="resWrong">0</div><div class="stat-label">ошибок</div></div>
+            <div class="stat-item"><div class="stat-value" id="resAcc">0%</div><div class="stat-label">точность</div></div>
+        </div></div>
+        <button class="btn" onclick="goHome()">🏠 Главная</button>
+        <button class="btn btn-success" id="resultMistBtn">🔁 Ошибки</button>
+    </div>
+</div>
+<script>
+    // --------------------------------------------------------------
+    // 26 ЗАДАНИЙ (точные формулировки, все типы: хронология / соответствие)
+    // --------------------------------------------------------------
+    const QUESTIONS = [
+        { id: "q1", type: "chrono", text: "Расположите экономические события в хронологическом порядке:", items: [
+            "а) национализация земли", "б) замена продразвёрстки продналогом", "в) введение трудовой повинности", "г) введение пятилетних планов"
+        ], correctOrder: [0,2,1,3], years: ["1917", "1921", "1918", "1928"] },  // нац., труд.повинность, продналог, пятилетки
+        
+        { id: "q2", type: "chrono", text: "Расставьте события в хронологическом порядке:", items: [
+            "а) Курская битва", "б) Висло-Одерская операция", "в) Сталинградская битва", "г) Московское сражение"
+        ], correctOrder: [3,2,0,1], years: ["1943", "1945", "1942-1943", "1941-1942"] },
+        
+        { id: "q3", type: "match", text: "Установите соответствие между годами и событиями внешней политики СССР в 20-30-е годы:", 
+          leftItems: ["Договор о дружбе и границе с Германией", "«Мюнхенский сговор»", "Рапалльский договор с Германией", "Вступление СССР в Лигу Наций"],
+          rightOptions: ["а) 1938", "б) 1934", "в) 1922", "г) 1939"], correctPairs: [3,0,2,1] },   // 1939,1938,1922,1934
+        
+        { id: "q4", type: "chrono", text: "Расставьте события в хронологическом порядке:", items: [
+            "а) Карибский кризис", "б) Корейская война", "в) создание НАТО", "г) ввод советских войск в Афганистан"
+        ], correctOrder: [2,1,0,3], years: ["1962", "1950-1953", "1949", "1979"] },
+        
+        { id: "q5", type: "chrono", text: "Расставьте в хронологическом порядке:", items: [
+            "а) введение тарифной сетки оплаты", "б) введение оплаты пайками", "в) введение оплаты трудоднями", "г) национализация земли"
+        ], correctOrder: [3,0,1,2], years: ["1917", "1918", "1919-1920", "1930"] },
+        
+        { id: "q6", type: "match", text: "Укажите правильное соответствие дат и событий из международных отношений в 20-30-е годы:",
+          leftItems: ["Аншлюс Австрии и присоединение Судетской области Германией", "Раппальский советско-германский договор", "Вступление СССР в Лигу Наций", "Создание Коминтерна"],
+          rightOptions: ["а) 1922 год", "б) 1919 год", "в) 1938 год", "г) 1934 год"], correctPairs: [2,0,3,1] },   // 1938,1922,1934,1919
+        
+        { id: "q7", type: "chrono", text: "Расставьте события в хронологическом порядке:", items: [
+            "Сталинградская битва", "Курская битва", "Операция «Багратион» по разгрому группы армий «Центр»", "Висло-Одерская операция"
+        ], correctOrder: [0,1,2,3], years: ["1942-1943", "1943", "1944", "1945"] },
+        
+        { id: "q8", type: "chrono", text: "Расставьте события в хронологическом порядке:", items: [
+            "создание СССР", "создание ООН", "создание НАТО", "создание СНГ"
+        ], correctOrder: [0,1,2,3], years: ["1922", "1945", "1949", "1991"] },
+        
+        { id: "q9", type: "match", text: "Установи соответствие между сражениями и годами:",
+          leftItems: ["Смоленское", "Сталинградская", "Освобождение Белоруссии («Багратион»)", "Висло-Одерская операция"],
+          rightOptions: ["1941", "1942–1943", "1944", "1945"], correctPairs: [0,1,2,3] },
+        
+        { id: "q10", type: "chrono", text: "Расставь события в хронологическом порядке:", items: [
+            "Выборы президента РСФСР", "Попытка захвата власти ГКЧП", "Образование СНГ", "Создание Конституции РФ"
+        ], correctOrder: [0,1,2,3], years: ["1991 (июнь)", "1991 (август)", "1991 (декабрь)", "1993"] },
+        
+        { id: "q11", type: "chrono", text: "Расставь события в хронологическом порядке:", items: [
+            "Сталинградская битва", "Курская битва", "Форсирование Днепра", "Операция «Багратион»"
+        ], correctOrder: [0,1,2,3], years: ["1942-1943", "1943", "1943 (осень)", "1944"] },
+        
+        { id: "q12", type: "chrono", text: "Расставь события в хронологическом порядке:", items: [
+            "Испытание атомной бомбы в СССР", "Запуск первого спутника", "Ввод войск в Афганистан", "Взрыв на Чернобыльской АЭС"
+        ], correctOrder: [0,1,2,3], years: ["1949", "1957", "1979", "1986"] },
+        
+        { id: "q13", type: "chrono", text: "Расставь события в хронологическом порядке:", items: [
+            "Мюнхенская конференция", "Ялтинская конференция", "Хиросима", "Создание ОБСЕ"
+        ], correctOrder: [0,1,2,3], years: ["1938", "1945", "1945 (август)", "1975"] },
+        
+        { id: "q14", type: "chrono", text: "Расставь события в хронологическом порядке:", items: [
+            "Рижский договор", "Советско-французский пакт о взаимопомощи", "Битва у озера Хасан", "Советско-германский пакт о ненападении"
+        ], correctOrder: [0,1,2,3], years: ["1921", "1935", "1938", "1939"] },
+        
+        { id: "q15", type: "chrono", text: "Расставь события в хронологическом порядке:", items: [
+            "Версальский мирный договор", "Приход Муссолини к власти в Италии", "Нацисты приходят к власти в Германии", "Аншлюс Австрии"
+        ], correctOrder: [0,1,2,3], years: ["1919", "1922", "1933", "1938"] },
+        
+        { id: "q16", type: "chrono", text: "Расставь события в хронологическом порядке:", items: [
+            "Отмена продразвёрстки", "Коллективизация", "Освоение целины", "Создание совнархозов"
+        ], correctOrder: [0,1,2,3], years: ["1921", "конец 1920-х", "1954", "1957"] },
+        
+        { id: "q17", type: "chrono", text: "Расставь события в хронологическом порядке:", items: [
+            "Второй съезд Советов", "Продразвёрстка", "Кронштадтский мятеж", "Введение синдикатов"
+        ], correctOrder: [0,1,2,3], years: ["1917", "1919", "1921", "1920-е"] },
+        
+        { id: "q18", type: "chrono", text: "Расставь события в хронологическом порядке:", items: [
+            "Московское сражение", "Сталинградская битва", "Курская битва", "Висло-Одерская операция"
+        ], correctOrder: [0,1,2,3], years: ["1941-1942", "1942-1943", "1943", "1945"] },
+        
+        { id: "q19", type: "chrono", text: "Расставь события в хронологическом порядке:", items: [
+            "Создание Коминтерна", "Рапалльский мирный договор", "Аншлюс Австрии", "Договор Германии с СССР"
+        ], correctOrder: [0,1,2,3], years: ["1919", "1922", "1938", "1939"] },
+        
+        { id: "q20", type: "chrono", text: "Расставь события в хронологическом порядке:", items: [
+            "Съезд народных депутатов РСФСР", "Выборы Ельцина президентом РСФСР", "Восстание ГКЧП", "Развал СССР"
+        ], correctOrder: [0,1,2,3], years: ["1990", "1991 (июнь)", "1991 (август)", "1991 (декабрь)"] },
+        
+        { id: "q21", type: "chrono", text: "Расставь события в хронологическом порядке:", items: [
+            "Реформы Косыгина", "Ускорение", "Программа «500 дней»", "Шоковая терапия"
+        ], correctOrder: [0,1,2,3], years: ["1965", "1985", "1990", "1992"] },
+        
+        { id: "q22", type: "chrono", text: "Расставь события в хронологическом порядке:", items: [
+            "Смоленское сражение", "Прорыв блокады Ленинграда", "Освобождение Белоруссии («Багратион»)", "Висло-Одерская операция"
+        ], correctOrder: [0,1,2,3], years: ["1941", "1943", "1944", "1945"] },
+        
+        { id: "q23", type: "chrono", text: "Расставь события в хронологическом порядке:", items: [
+            "Национализация земли", "Трудовая повинность", "Смена продразвёрстки продналогом"
+        ], correctOrder: [0,1,2], years: ["1917", "1918", "1921"] },
+        
+        { id: "q24", type: "chrono", text: "Расставь события в хронологическом порядке:", items: [
+            "Рапалльский договор", "Вступление в Лигу Наций", "Мюнхенский сговор", "Договор о дружбе и границе с Германией"
+        ], correctOrder: [0,1,2,3], years: ["1922", "1934", "1938", "1939"] },
+        
+        { id: "q25", type: "chrono", text: "Расставьте события в хронологическом порядке:", items: [
+            "а) нацисты приходят к власти в Германии", "б) заключён «аншлюс» Австрии и Германии", "в) заключён Версальский мирный договор", "г) фашисты приходят к власти в Италии"
+        ], correctOrder: [2,3,0,1], years: ["1919", "1922", "1933", "1938"] },
+        
+        { id: "q26", type: "match", text: "Установите соответствие между годами и событиями в международных отношениях в 20-30-е годы:",
+          leftItems: ["Раппальский договор Советской России с Германией", "Начало гражданской войны в Испании", "Создание Лиги Наций", "Мюнхенская конференция («мюнхенский сговор»)"],
+          rightOptions: ["а) 1936", "б) 1938", "в) 1922", "г) 1919"], correctPairs: [2,0,3,1] }
+    ];
+
+    let stats = JSON.parse(localStorage.getItem("hist26_final") || '{"total":0,"ok":0,"mistakes":{}}');
+    let currentQuestionsList = [];
+    let currentIdx = 0;
+    let sessionOk = 0;
+    let sessionWrong = 0;
+    let answered = false;
+    let currentUserOrder = [];    // для хронологии
+    let currentMatchSelections = []; // для match
+
+    function saveStats() { localStorage.setItem("hist26_final", JSON.stringify(stats)); }
+    function updateHomeUI() {
+        document.getElementById("totalStat").innerText = stats.total;
+        document.getElementById("correctStat").innerText = stats.ok;
+        let wrong = stats.total - stats.ok;
+        document.getElementById("wrongStat").innerText = wrong;
+        let acc = stats.total ? Math.round((stats.ok / stats.total) * 100) : 0;
+        document.getElementById("accStat").innerText = acc + "%";
+        let mlen = Object.keys(stats.mistakes).length;
+        document.getElementById("mistakesCount").innerText = mlen;
+        document.getElementById("startMistBtn").disabled = (mlen === 0);
+    }
+    function goHome() {
+        document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+        document.getElementById("homeScreen").classList.add("active");
+        updateHomeUI();
+    }
+    function resetStats() {
+        if (confirm("Сбросить всю статистику?")) {
+            stats = { total: 0, ok: 0, mistakes: {} };
+            saveStats();
+            updateHomeUI();
+        }
+    }
+    function startTest(questionArray) {
+        if (!questionArray.length) return;
+        currentQuestionsList = [...questionArray];
+        for (let i = currentQuestionsList.length - 1; i > 0; i--) {
+            let j = Math.floor(Math.random() * (i + 1));
+            [currentQuestionsList[i], currentQuestionsList[j]] = [currentQuestionsList[j], currentQuestionsList[i]];
+        }
+        currentIdx = 0;
+        sessionOk = 0;
+        sessionWrong = 0;
+        answered = false;
+        document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+        document.getElementById("testScreen").classList.add("active");
+        renderCurrentQuestion();
+    }
+    function renderCurrentQuestion() {
+        answered = false;
+        let q = currentQuestionsList[currentIdx];
+        document.getElementById("qCounter").innerText = `Задание ${currentIdx+1} / ${currentQuestionsList.length}`;
+        let percent = (currentIdx / currentQuestionsList.length) * 100;
+        document.getElementById("testProgress").style.width = percent + "%";
+        let area = document.getElementById("questionArea");
+        if (q.type === "chrono") {
+            currentUserOrder = [...q.items];
+            for (let i = currentUserOrder.length - 1; i > 0; i--) {
+                let j = Math.floor(Math.random() * (i + 1));
+                [currentUserOrder[i], currentUserOrder[j]] = [currentUserOrder[j], currentUserOrder[i]];
+            }
+            area.innerHTML = `
+                <div class="q-text">${escapeHtml(q.text)}</div>
+                <div class="hint">🖱️ Перетаскивайте карточки или нажимайте ↑↓. Расставьте в правильном порядке.</div>
+                <ul class="chr-list" id="chrDynamicList"></ul>
+                <div class="control-bar"><button class="btn btn-success" id="checkChronoBtn">✅ Проверить</button><button class="btn" id="nextBtn" style="display:none">Далее →</button></div>
+                <div id="chronoFeedback"></div>
+            `;
+            drawChronoList();
+            attachChronoDragEvents();
+            document.getElementById("checkChronoBtn").onclick = () => checkChronoOrder(q);
+            document.getElementById("nextBtn").onclick = () => nextQuestion();
+        } 
+        else if (q.type === "match") {
+            currentMatchSelections = new Array(q.leftItems.length).fill(null);
+            let selectsHtml = "";
+            q.leftItems.forEach((item, idx) => {
+                let options = `<option value="">— выберите —</option>`;
+                q.rightOptions.forEach((opt, optIdx) => {
+                    options += `<option value="${optIdx}">${opt}</option>`;
+                });
+                selectsHtml += `<div class="match-item"><span class="match-left-text">${escapeHtml(item)}</span><select class="match-select" data-idx="${idx}">${options}</select></div>`;
+            });
+            area.innerHTML = `
+                <div class="q-text">${escapeHtml(q.text)}</div>
+                <div class="match-container"><div class="match-left">${selectsHtml}</div></div>
+                <div class="control-bar"><button class="btn btn-success" id="checkMatchBtn">✅ Проверить</button><button class="btn" id="nextMatchBtn" style="display:none">Далее →</button></div>
+                <div id="matchFeedback"></div>
+            `;
+            document.querySelectorAll(".match-select").forEach(sel => {
+                sel.addEventListener("change", (e) => {
+                    let idx = parseInt(sel.dataset.idx);
+                    currentMatchSelections[idx] = e.target.value ? parseInt(e.target.value) : null;
+                });
+            });
+            document.getElementById("checkMatchBtn").onclick = () => checkMatchOrder(q);
+            document.getElementById("nextMatchBtn").onclick = () => nextQuestion();
+        }
+    }
+    function drawChronoList() {
+        let container = document.getElementById("chrDynamicList");
+        if (!container) return;
+        container.innerHTML = "";
+        currentUserOrder.forEach((item, idx) => {
+            let li = document.createElement("li");
+            li.className = "chr-item";
+            li.setAttribute("data-idx", idx);
+            li.draggable = true;
+            li.innerHTML = `<div class="chr-num">${idx+1}</div><div class="chr-text">${escapeHtml(item)}</div><div class="chr-arrows"><button class="up-btn" data-i="${idx}">↑</button><button class="down-btn" data-i="${idx}">↓</button></div>`;
+            container.appendChild(li);
+        });
+        document.querySelectorAll(".up-btn").forEach(btn => btn.addEventListener("click", (e) => { if (!answered) moveChronoItem(parseInt(btn.dataset.i), -1); }));
+        document.querySelectorAll(".down-btn").forEach(btn => btn.addEventListener("click", (e) => { if (!answered) moveChronoItem(parseInt(btn.dataset.i), +1); }));
+    }
+    function moveChronoItem(idx, delta) {
+        let newIdx = idx + delta;
+        if (newIdx < 0 || newIdx >= currentUserOrder.length) return;
+        [currentUserOrder[idx], currentUserOrder[newIdx]] = [currentUserOrder[newIdx], currentUserOrder[idx]];
+        drawChronoList();
+        attachChronoDragEvents();
+    }
+    function attachChronoDragEvents() {
+        let items = document.querySelectorAll(".chr-item");
+        let dragSrc = null;
+        items.forEach(it => {
+            it.ondragstart = (e) => { if (answered) return false; dragSrc = it; it.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; };
+            it.ondragend = () => { it.classList.remove("dragging"); dragSrc = null; };
+            it.ondragover = (e) => { e.preventDefault(); if (!answered) it.classList.add("drag-over"); };
+            it.ondragleave = () => it.classList.remove("drag-over");
+            it.ondrop = (e) => { e.preventDefault(); it.classList.remove("drag-over"); if (answered || !dragSrc) return; let from = parseInt(dragSrc.dataset.idx), to = parseInt(it.dataset.idx); if (from !== to) { let [moved] = currentUserOrder.splice(from, 1); currentUserOrder.splice(to, 0, moved); drawChronoList(); attachChronoDragEvents(); } };
+        });
+    }
+    function checkChronoOrder(q) {
+        if (answered) return;
+        let userIndices = currentUserOrder.map(item => q.items.indexOf(item));
+        let isCorrect = JSON.stringify(userIndices) === JSON.stringify(q.correctOrder);
+        stats.total++;
+        if (isCorrect) { stats.ok++; sessionOk++; delete stats.mistakes[q.id]; }
+        else { sessionWrong++; stats.mistakes[q.id] = { text: q.text, user: currentUserOrder.join(" → "), correct: q.correctOrder.map(i => q.items[i]).join(" → ") }; }
+        saveStats();
+        answered = true;
+        let fbDiv = document.getElementById("chronoFeedback");
+        fbDiv.innerHTML = isCorrect ? `<div class="feedback ok">✓ Верно! Порядок правильный.</div>` : `<div class="feedback no">✗ Ошибка. Правильный порядок: ${q.correctOrder.map(i => q.items[i]).join(" → ")}</div>`;
+        document.getElementById("checkChronoBtn").style.display = "none";
+        document.getElementById("nextBtn").style.display = "block";
+        document.querySelectorAll(".chr-item").forEach(li => li.draggable = false);
+        document.querySelectorAll(".up-btn, .down-btn").forEach(btn => btn.disabled = true);
+    }
+    function checkMatchOrder(q) {
+        if (answered) return;
+        let allSelected = true;
+        for (let i = 0; i < currentMatchSelections.length; i++) if (currentMatchSelections[i] === null) allSelected = false;
+        if (!allSelected) { alert("Пожалуйста, выберите варианты для всех пунктов."); return; }
+        let isCorrect = JSON.stringify(currentMatchSelections) === JSON.stringify(q.correctPairs);
+        stats.total++;
+        if (isCorrect) { stats.ok++; sessionOk++; delete stats.mistakes[q.id]; }
+        else { sessionWrong++; let userStr = q.leftItems.map((l,i)=>`${l} → ${q.rightOptions[currentMatchSelections[i]] || "?"}`).join("; "); let correctStr = q.leftItems.map((l,i)=>`${l} → ${q.rightOptions[q.correctPairs[i]]}`).join("; "); stats.mistakes[q.id] = { text: q.text, user: userStr, correct: correctStr }; }
+        saveStats();
+        answered = true;
+        let fbDiv = document.getElementById("matchFeedback");
+        fbDiv.innerHTML = isCorrect ? `<div class="feedback ok">✓ Всё верно!</div>` : `<div class="feedback no">✗ Неправильно. Правильные пары: ${q.leftItems.map((l,i)=>`${l} → ${q.rightOptions[q.correctPairs[i]]}`).join("; ")}</div>`;
+        document.getElementById("checkMatchBtn").style.display = "none";
+        document.getElementById("nextMatchBtn").style.display = "block";
+        document.querySelectorAll(".match-select").forEach(sel => sel.disabled = true);
+    }
+    function nextQuestion() {
+        currentIdx++;
+        if (currentIdx >= currentQuestionsList.length) finishSession();
+        else renderCurrentQuestion();
+    }
+    function finishSession() {
+        let totalSess = sessionOk + sessionWrong;
+        document.getElementById("resCorrect").innerText = sessionOk;
+        document.getElementById("resWrong").innerText = sessionWrong;
+        document.getElementById("resAcc").innerText = totalSess ? Math.round((sessionOk / totalSess) * 100) : 0 + "%";
+        document.getElementById("resultTitle").innerHTML = sessionWrong === 0 ? "🏆 Отлично! Все задания выполнены." : "📊 Сессия завершена";
+        document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+        document.getElementById("resultScreen").classList.add("active");
+        updateHomeUI();
+    }
+    function escapeHtml(str) { return String(str).replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+    
+    document.getElementById("startAllBtn").onclick = () => startTest(QUESTIONS.slice());
+    document.getElementById("startMistBtn").onclick = () => { let mistakeIds = Object.keys(stats.mistakes); let filtered = QUESTIONS.filter(q => mistakeIds.includes(q.id)); if(filtered.length === 0) alert("Нет ошибок для повторения"); else startTest(filtered); };
+    document.getElementById("resetStatsBtn").onclick = resetStats;
+    document.getElementById("resultMistBtn").onclick = () => { let mistakeIds = Object.keys(stats.mistakes); let filtered = QUESTIONS.filter(q => mistakeIds.includes(q.id)); if(filtered.length) startTest(filtered); else { alert("Ошибок нет!"); goHome(); } };
+    updateHomeUI();
+</script>
+</body>
+</html>
